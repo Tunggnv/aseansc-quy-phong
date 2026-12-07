@@ -363,14 +363,13 @@
     <header>
       <div>
         <h1>Quỹ Nhóm AseanSC</h1>
-        <p>Theo dõi thu chi, đóng quỹ và số dư hiện tại</p>
+        <p id="syncStatus">Đang đồng bộ dữ liệu từ Google Sheets...</p>
       </div>
       <div class="header-actions">
         <button class="btn-primary" onclick="openQRModal()">QR Đóng Quỹ</button>
+        <button onclick="loadFromSheet()">Làm mới</button>
         <button onclick="exportCSV()">Xuất Excel (CSV)</button>
         <button onclick="exportJSON()">Sao lưu (JSON)</button>
-        <button onclick="document.getElementById('importFile').click()">Nhập dữ liệu</button>
-        <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
       </div>
     </header>
 
@@ -444,7 +443,7 @@
           </div>
         </div>
         <div class="form-footer">
-          <button type="submit" class="btn-primary">+ Thêm giao dịch</button>
+          <button type="submit" id="submitBtn" class="btn-primary">+ Thêm giao dịch</button>
         </div>
       </form>
     </section>
@@ -494,127 +493,53 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'aseansc_quy_phong_data_v3';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbww6DCuENydnsJ9tB3sX-1-RGdSMAomOk-u7E63DfTHQplIYQmc_3EqmM_uCNeJiyuwQA/exec';
+    const CACHE_KEY = 'aseansc_quy_phong_cache_v1';
+    const PIN_KEY = 'aseansc_admin_pin';
 
-    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (!transactions) {
-      transactions = [
-        {
-          id: 1,
-          date: '2025-12-31',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN THI THUY LINH',
-          amount: 935000,
-          note: 'NGUYEN THI THUY LINH chuyen tien quy nhom'
-        },
-        {
-          id: 2,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN NGOC ANH',
-          amount: 300000,
-          note: 'Nguyen Ngoc Anh chuyen tien QR'
-        },
-        {
-          id: 3,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'DANG VAN TUAN',
-          amount: 300000,
-          note: 'DANG VAN TUAN Chuyen tien'
-        },
-        {
-          id: 4,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'TRUONG HOANG MY',
-          amount: 300000,
-          note: 'a my'
-        },
-        {
-          id: 5,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN TRUNG KIEN',
-          amount: 1000000,
-          note: 'anh gui quy nhe. thanks em'
-        },
-        {
-          id: 6,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN VIET TUNG',
-          amount: 300000,
-          note: 'MBVCB.12960261784.6040BFTVG2GF2S89.NG...'
-        },
-        {
-          id: 7,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN VAN THUAT',
-          amount: 500000,
-          note: 'Nguyen Van Thuat chuyen'
-        },
-        {
-          id: 8,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN THI THUY LINH',
-          amount: 300000,
-          note: 'NGUYEN THI THUY LINH chuyen tien'
-        },
-        {
-          id: 9,
-          date: '2026-02-09',
-          type: 'expense',
-          category: 'Tất niên',
-          person: 'NGUYEN THI THUY LINH',
-          amount: 2154600,
-          note: 'Tat nien'
-        },
-        {
-          id: 10,
-          date: '2026-02-09',
-          type: 'income',
-          category: 'Đóng quỹ nhóm',
-          person: 'NGUYEN KIM CUONG',
-          amount: 300000,
-          note: 'NGUYEN KIM CUONG chuyen tien'
-        },
-        {
-          id: 11,
-          date: '2026-06-29',
-          type: 'expense',
-          category: 'Quà tặng',
-          person: 'NGUYEN VIET TUNG',
-          amount: 710000,
-          note: 'Qua chia tay anh Thuat (DUONG ANH VIETNAM TRADING CO...)'
-        },
-        {
-          id: 12,
-          date: '2026-11-25',
-          type: 'expense',
-          category: 'Quà sinh nhật',
-          person: 'NGUYEN VIET TUNG',
-          amount: 638000,
-          note: 'qua sinh nhat mr Cuong'
-        }
-      ];
-      saveData();
-    }
+    let transactions = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
 
     document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    function setSyncStatus(msg, isError = false) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.style.color = isError ? 'var(--expense)' : 'var(--muted)';
+    }
+
+    function saveCache() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+    }
+
+    function getAdminPin(forceAsk = false) {
+      let pin = !forceAsk ? sessionStorage.getItem(PIN_KEY) : null;
+      if (!pin) {
+        pin = prompt('Nhập mã PIN quản trị để cập nhật Google Sheets:');
+        if (pin !== null && pin.trim() !== '') {
+          pin = pin.trim();
+          sessionStorage.setItem(PIN_KEY, pin);
+        } else {
+          return null;
+        }
+      }
+      return pin;
+    }
+
+    async function loadFromSheet() {
+      setSyncStatus('Đang đồng bộ dữ liệu từ Google Sheets...');
+      try {
+        const res = await fetch(API_URL, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi tải dữ liệu');
+        transactions = Array.isArray(json.data) ? json.data : [];
+        saveCache();
+        updateMonthFilter();
+        render();
+        const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus(`Đã đồng bộ từ Google Sheets lúc ${now}`);
+      } catch (err) {
+        setSyncStatus('Không kết nối được Google Sheets (đang hiển thị bản lưu tạm).', true);
+      }
     }
 
     function formatVND(amount) {
@@ -702,7 +627,7 @@
       }).join('');
     }
 
-    document.getElementById('txForm').addEventListener('submit', function(e) {
+    document.getElementById('txForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const tx = {
         id: Date.now(),
@@ -715,22 +640,59 @@
       };
       if (!tx.category || !tx.person || !tx.amount || tx.amount <= 0) return;
 
-      transactions.push(tx);
-      saveData();
-      updateMonthFilter();
-      render();
+      const pin = getAdminPin();
+      if (!pin) return;
 
-      document.getElementById('txCategory').value = '';
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txNote').value = '';
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'add', pin, tx })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          if (String(json.error || '').includes('PIN')) sessionStorage.removeItem(PIN_KEY);
+          alert(json.error || 'Không lưu được giao dịch.');
+          return;
+        }
+
+        document.getElementById('txCategory').value = '';
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txNote').value = '';
+        await loadFromSheet();
+      } catch (err) {
+        alert('Lỗi kết nối Google Sheets: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Thêm giao dịch';
+      }
     });
 
-    function deleteTx(id) {
-      if (!confirm('Bạn có chắc muốn xóa giao dịch này?')) return;
-      transactions = transactions.filter(t => t.id !== id);
-      saveData();
-      updateMonthFilter();
-      render();
+    async function deleteTx(id) {
+      if (!confirm('Bạn có chắc muốn xóa giao dịch này trên Google Sheets?')) return;
+      const pin = getAdminPin();
+      if (!pin) return;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', pin, id })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          if (String(json.error || '').includes('PIN')) sessionStorage.removeItem(PIN_KEY);
+          alert(json.error || 'Không xóa được giao dịch.');
+          return;
+        }
+        await loadFromSheet();
+      } catch (err) {
+        alert('Lỗi kết nối Google Sheets: ' + err.message);
+      }
     }
 
     function exportCSV() {
@@ -802,6 +764,7 @@
 
     updateMonthFilter();
     render();
+    loadFromSheet();
   </script>
 </body>
 </html>
