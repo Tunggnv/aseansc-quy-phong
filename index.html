@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo Dõi Thu Chi - Quỹ Chung Phòng</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --income: #16a34a;
+      --income-bg: #dcfce7;
+      --expense: #dc2626;
+      --expense-bg: #fee2e2;
+      --balance: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover, .btn:hover {
+      background: #f9fafb;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--expense);
+      border-color: #fecaca;
+      background: #fff;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--expense-bg);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .summary-card .label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-card .value {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .summary-card.income .value { color: var(--income); }
+    .summary-card.expense .value { color: var(--expense); }
+    .summary-card.balance .value { color: var(--balance); }
+    .summary-card.balance.negative .value { color: var(--expense); }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    input, select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .filters input, .filters select {
+      padding: 7px 10px;
+      font-size: 0.88rem;
+    }
+
+    .filters .search-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      background: #f9fafb;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-income {
+      background: var(--income-bg);
+      color: var(--income);
+    }
+
+    .badge-expense {
+      background: var(--expense-bg);
+      color: var(--expense);
+    }
+
+    .amount-income {
+      color: var(--income);
+      font-weight: 600;
+    }
+
+    .amount-expense {
+      color: var(--expense);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+
+    .mb-24 {
+      margin-bottom: 24px;
+    }
+
+    #importFile {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Quỹ Chung Phòng</h1>
+        <p>Theo dõi thu chi, đóng quỹ và số dư hiện tại</p>
+      </div>
+      <div class="header-actions">
+        <button onclick="exportCSV()">Xuất Excel (CSV)</button>
+        <button onclick="exportJSON()">Sao lưu (JSON)</button>
+        <button onclick="document.getElementById('importFile').click()">Nhập dữ liệu</button>
+        <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <div class="card summary-card income">
+        <div class="label">Tổng Thu</div>
+        <div class="value" id="totalIncome">0 đ</div>
+      </div>
+      <div class="card summary-card expense">
+        <div class="label">Tổng Chi</div>
+        <div class="value" id="totalExpense">0 đ</div>
+      </div>
+      <div class="card summary-card balance" id="balanceCard">
+        <div class="label">Số Dư Hiện Tại</div>
+        <div class="value" id="currentBalance">0 đ</div>
+      </div>
+    </section>
+
+    <section class="card mb-24">
+      <div class="section-title">Thêm giao dịch mới</div>
+      <form id="txForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="txDate">Ngày</label>
+            <input type="date" id="txDate" required />
+          </div>
+          <div class="form-group">
+            <label for="txType">Loại</label>
+            <select id="txType" required>
+              <option value="income">Thu (Đóng quỹ)</option>
+              <option value="expense" selected>Chi (Mua sắm / Hóa đơn)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txCategory">Danh mục</label>
+            <input type="text" id="txCategory" list="categoryList" placeholder="VD: Tiền điện, Đóng quỹ..." required />
+            <datalist id="categoryList">
+              <option value="Đóng quỹ tháng"></option>
+              <option value="Tiền điện"></option>
+              <option value="Tiền nước"></option>
+              <option value="Internet / Wi-Fi"></option>
+              <option value="Ăn uống chung"></option>
+              <option value="Đồ dùng chung"></option>
+              <option value="Vệ sinh / Rác"></option>
+              <option value="Khác"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="txPerson">Thành viên</label>
+            <input type="text" id="txPerson" placeholder="Tên người thu/chi" required />
+          </div>
+          <div class="form-group">
+            <label for="txAmount">Số tiền (VNĐ)</label>
+            <input type="number" id="txAmount" min="1000" step="1000" placeholder="VD: 200000" required />
+          </div>
+          <div class="form-group">
+            <label for="txNote">Ghi chú</label>
+            <input type="text" id="txNote" placeholder="Chi tiết thêm (không bắt buộc)" />
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn-primary">+ Thêm giao dịch</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Lịch sử thu chi</div>
+      <div class="filters">
+        <select id="filterMonth" onchange="render()">
+          <option value="all">Tất cả các tháng</option>
+        </select>
+        <select id="filterType" onchange="render()">
+          <option value="all">Tất cả loại</option>
+          <option value="income">Chỉ Thu</option>
+          <option value="expense">Chỉ Chi</option>
+        </select>
+        <input type="text" id="filterSearch" class="search-input" placeholder="Tìm theo danh mục, thành viên, ghi chú..." oninput="render()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th>Loại</th>
+              <th>Danh mục</th>
+              <th>Thành viên</th>
+              <th>Ghi chú</th>
+              <th class="text-right">Số tiền</th>
+              <th class="text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'quy_chung_phong_data_v1';
+
+    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!transactions) {
+      const today = new Date().toISOString().slice(0, 10);
+      transactions = [
+        {
+          id: Date.now() - 2,
+          date: today,
+          type: 'income',
+          category: 'Đóng quỹ tháng',
+          person: 'Minh',
+          amount: 500000,
+          note: 'Đóng quỹ tháng này (mẫu - có thể xóa)'
+        },
+        {
+          id: Date.now() - 1,
+          date: today,
+          type: 'expense',
+          category: 'Đồ dùng chung',
+          person: 'Tùng',
+          amount: 120000,
+          note: 'Mua nước rửa chén, giấy vệ sinh (mẫu - có thể xóa)'
+        }
+      ];
+      saveData();
+    }
+
+    document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function formatVND(amount) {
+      return new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateMonthFilter() {
+      const select = document.getElementById('filterMonth');
+      const current = select.value;
+      const months = [...new Set(transactions.map(t => t.date.slice(0, 7)))].sort().reverse();
+      select.innerHTML = '<option value="all">Tất cả các tháng</option>';
+      months.forEach(m => {
+        const [y, mo] = m.split('-');
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = `Tháng ${mo}/${y}`;
+        select.appendChild(opt);
+      });
+      if (months.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function render() {
+      const monthFilter = document.getElementById('filterMonth').value;
+      const typeFilter = document.getElementById('filterType').value;
+      const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      const filtered = transactions
+        .filter(t => {
+          if (monthFilter !== 'all' && !t.date.startsWith(monthFilter)) return false;
+          if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+          if (search) {
+            const hay = `${t.category} ${t.person} ${t.note}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      filtered.forEach(t => {
+        if (t.type === 'income') totalIncome += Number(t.amount);
+        else totalExpense += Number(t.amount);
+      });
+
+      const balance = totalIncome - totalExpense;
+      document.getElementById('totalIncome').textContent = formatVND(totalIncome);
+      document.getElementById('totalExpense').textContent = formatVND(totalExpense);
+      document.getElementById('currentBalance').textContent = formatVND(balance);
+      document.getElementById('balanceCard').classList.toggle('negative', balance < 0);
+
+      const tbody = document.getElementById('txTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Chưa có giao dịch nào phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const isIncome = t.type === 'income';
+        return `
+          <tr>
+            <td>${escapeHTML(t.date)}</td>
+            <td><span class="badge ${isIncome ? 'badge-income' : 'badge-expense'}">${isIncome ? 'Thu' : 'Chi'}</span></td>
+            <td>${escapeHTML(t.category)}</td>
+            <td>${escapeHTML(t.person)}</td>
+            <td>${escapeHTML(t.note)}</td>
+            <td class="text-right ${isIncome ? 'amount-income' : 'amount-expense'}">
+              ${isIncome ? '+' : '-'}${formatVND(t.amount)}
+            </td>
+            <td class="text-right">
+              <button class="btn-danger" onclick="deleteTx(${t.id})">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('txForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const tx = {
+        id: Date.now(),
+        date: document.getElementById('txDate').value,
+        type: document.getElementById('txType').value,
+        category: document.getElementById('txCategory').value.trim(),
+        person: document.getElementById('txPerson').value.trim(),
+        amount: Number(document.getElementById('txAmount').value),
+        note: document.getElementById('txNote').value.trim()
+      };
+      if (!tx.category || !tx.person || !tx.amount || tx.amount <= 0) return;
+
+      transactions.push(tx);
+      saveData();
+      updateMonthFilter();
+      render();
+
+      document.getElementById('txCategory').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+    });
+
+    function deleteTx(id) {
+      if (!confirm('Bạn có chắc muốn xóa giao dịch này?')) return;
+      transactions = transactions.filter(t => t.id !== id);
+      saveData();
+      updateMonthFilter();
+      render();
+    }
+
+    function exportCSV() {
+      const headers = ['Ngày', 'Loại', 'Danh mục', 'Thành viên', 'Số tiền (VNĐ)', 'Ghi chú'];
+      const rows = transactions
+        .slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(t => [
+          t.date,
+          t.type === 'income' ? 'Thu' : 'Chi',
+          `"${String(t.category).replace(/"/g, '""')}"`,
+          `"${String(t.person).replace(/"/g, '""')}"`,
+          t.type === 'income' ? t.amount : -t.amount,
+          `"${String(t.note || '').replace(/"/g, '""')}"`
+        ].join(','));
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quy_chung_phong_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quy_chung_phong_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error('Invalid format');
+          if (!confirm(`Nhập ${data.length} giao dịch? Dữ liệu hiện tại sẽ bị thay thế.`)) return;
+          transactions = data;
+          saveData();
+          updateMonthFilter();
+          render();
+        } catch (err) {
+          alert('File JSON không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    updateMonthFilter();
+    render();
+  </script>
+</body>
+</html>
