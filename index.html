@@ -4,8 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Theo Dõi Thu Chi - Quỹ Nhóm AseanSC</title>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('aseansc_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1f2937;
@@ -18,6 +28,32 @@
       --expense: #dc2626;
       --expense-bg: #fee2e2;
       --balance: #0284c7;
+      --hover-bg: #f9fafb;
+      --input-bg: #ffffff;
+      --table-header-bg: #f9fafb;
+      --danger-border: #fecaca;
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --income: #4ade80;
+      --income-bg: rgba(34, 197, 94, 0.16);
+      --expense: #f87171;
+      --expense-bg: rgba(239, 68, 68, 0.16);
+      --balance: #38bdf8;
+      --hover-bg: #334155;
+      --input-bg: #0f172a;
+      --table-header-bg: #162032;
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     }
 
     * {
@@ -32,6 +68,7 @@
       color: var(--text);
       padding: 24px 16px;
       line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
@@ -77,7 +114,7 @@
     }
 
     button:hover, .btn:hover {
-      background: #f9fafb;
+      background: var(--hover-bg);
     }
 
     .btn-primary {
@@ -92,8 +129,8 @@
 
     .btn-danger {
       color: var(--expense);
-      border-color: #fecaca;
-      background: #fff;
+      border-color: var(--danger-border);
+      background: var(--card);
       padding: 5px 10px;
       font-size: 0.82rem;
     }
@@ -114,7 +151,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px 20px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--card-shadow);
     }
 
     .summary-card .label {
@@ -163,7 +200,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.92rem;
-      background: #fff;
+      background: var(--input-bg);
       color: var(--text);
     }
 
@@ -218,7 +255,7 @@
       text-transform: uppercase;
       letter-spacing: 0.02em;
       color: var(--muted);
-      background: #f9fafb;
+      background: var(--table-header-bg);
     }
 
     .text-right {
@@ -366,6 +403,7 @@
         <p id="syncStatus">Đang đồng bộ dữ liệu từ Google Sheets...</p>
       </div>
       <div class="header-actions">
+        <button id="themeToggle" onclick="toggleTheme()" title="Chuyển chế độ Sáng/Tối">🌙 Tối</button>
         <button class="btn-primary" onclick="openQRModal()">QR Đóng Quỹ</button>
         <button onclick="loadFromSheet()">Làm mới</button>
         <button onclick="exportCSV()">Xuất Excel (CSV)</button>
@@ -496,6 +534,27 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbww6DCuENydnsJ9tB3sX-1-RGdSMAomOk-u7E63DfTHQplIYQmc_3EqmM_uCNeJiyuwQA/exec';
     const CACHE_KEY = 'aseansc_quy_phong_cache_v1';
     const PIN_KEY = 'aseansc_admin_pin';
+    const THEME_KEY = 'aseansc_theme';
+
+    function updateThemeButton() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      if (next === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      localStorage.setItem(THEME_KEY, next);
+      updateThemeButton();
+    }
+
+    updateThemeButton();
 
     let transactions = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
 
