@@ -139,6 +139,25 @@
       background: var(--expense-bg);
     }
 
+    .btn-edit {
+      color: var(--primary);
+      border-color: var(--border);
+      background: var(--card);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-edit:hover {
+      background: var(--hover-bg);
+      border-color: var(--primary);
+    }
+
+    .action-btns {
+      display: inline-flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -213,6 +232,7 @@
     .form-footer {
       display: flex;
       justify-content: flex-end;
+      gap: 8px;
       margin-top: 8px;
     }
 
@@ -438,8 +458,8 @@
       <img src="./qr-quy-phong.jpg" alt="Mã QR chuyển khoản quỹ chung phòng" class="qr-thumb" onclick="openQRModal()" />
     </section>
 
-    <section class="card mb-24">
-      <div class="section-title">Thêm giao dịch mới</div>
+    <section class="card mb-24" id="txFormSection">
+      <div class="section-title" id="formTitle">Thêm giao dịch mới</div>
       <form id="txForm">
         <div class="form-grid">
           <div class="form-group">
@@ -481,6 +501,7 @@
           </div>
         </div>
         <div class="form-footer">
+          <button type="button" id="cancelEditBtn" style="display: none;" onclick="cancelEdit()">Hủy</button>
           <button type="submit" id="submitBtn" class="btn-primary">+ Thêm giao dịch</button>
         </div>
       </form>
@@ -557,6 +578,7 @@
     updateThemeButton();
 
     let transactions = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
+    let editingId = null;
 
     document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
 
@@ -679,17 +701,47 @@
               ${isIncome ? '+' : '-'}${formatVND(t.amount)}
             </td>
             <td class="text-right">
-              <button class="btn-danger" onclick="deleteTx(${t.id})">Xóa</button>
+              <div class="action-btns">
+                <button class="btn-edit" onclick="startEditTx(${t.id})">Sửa</button>
+                <button class="btn-danger" onclick="deleteTx(${t.id})">Xóa</button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
     }
 
+    function startEditTx(id) {
+      const tx = transactions.find(t => Number(t.id) === Number(id));
+      if (!tx) return;
+      editingId = tx.id;
+      document.getElementById('txDate').value = tx.date || '';
+      document.getElementById('txType').value = tx.type || 'expense';
+      document.getElementById('txCategory').value = tx.category || '';
+      document.getElementById('txPerson').value = tx.person || '';
+      document.getElementById('txAmount').value = tx.amount || '';
+      document.getElementById('txNote').value = tx.note || '';
+      document.getElementById('formTitle').textContent = 'Chỉnh sửa giao dịch';
+      document.getElementById('submitBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      document.getElementById('txFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('txForm').reset();
+      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('txType').value = 'expense';
+      document.getElementById('formTitle').textContent = 'Thêm giao dịch mới';
+      document.getElementById('submitBtn').textContent = '+ Thêm giao dịch';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
     document.getElementById('txForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      const isEditing = editingId !== null;
       const tx = {
-        id: Date.now(),
+        id: isEditing ? editingId : Date.now(),
         date: document.getElementById('txDate').value,
         type: document.getElementById('txType').value,
         category: document.getElementById('txCategory').value.trim(),
@@ -710,7 +762,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'add', pin, tx })
+          body: JSON.stringify({ action: isEditing ? 'update' : 'add', pin, tx })
         });
         const json = await res.json();
         if (!json.ok) {
@@ -719,15 +771,19 @@
           return;
         }
 
-        document.getElementById('txCategory').value = '';
-        document.getElementById('txAmount').value = '';
-        document.getElementById('txNote').value = '';
+        if (isEditing) {
+          cancelEdit();
+        } else {
+          document.getElementById('txCategory').value = '';
+          document.getElementById('txAmount').value = '';
+          document.getElementById('txNote').value = '';
+        }
         await loadFromSheet();
       } catch (err) {
         alert('Lỗi kết nối Google Sheets: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '+ Thêm giao dịch';
+        btn.textContent = editingId !== null ? 'Lưu thay đổi' : '+ Thêm giao dịch';
       }
     });
 
@@ -748,6 +804,7 @@
           alert(json.error || 'Không xóa được giao dịch.');
           return;
         }
+        if (Number(editingId) === Number(id)) cancelEdit();
         await loadFromSheet();
       } catch (err) {
         alert('Lỗi kết nối Google Sheets: ' + err.message);
