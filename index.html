@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Theo Dõi Thu Chi - Quỹ Nhóm AseanSC</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     (function() {
       const saved = localStorage.getItem('aseansc_theme');
@@ -16,63 +21,75 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f6f9;
+      --bg: #f6f7f9;
       --card: #ffffff;
-      --text: #1f2937;
+      --surface-subtle: #f8f9fb;
+      --text: #111827;
+      --text-secondary: #374151;
       --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --income: #16a34a;
-      --income-bg: #dcfce7;
-      --expense: #dc2626;
-      --expense-bg: #fee2e2;
-      --balance: #0284c7;
-      --hover-bg: #f9fafb;
+      --border: #e4e7ec;
+      --border-strong: #cfd5df;
+      --primary: #c81e2b;
+      --primary-hover: #a61722;
+      --primary-soft: rgba(200, 30, 43, 0.08);
+      --income: #15803d;
+      --income-bg: #ecfdf3;
+      --expense: #b91c1c;
+      --expense-bg: #fef2f2;
+      --balance: #0f4c81;
+      --hover-bg: #f3f4f6;
       --input-bg: #ffffff;
-      --table-header-bg: #f9fafb;
+      --table-header-bg: #f8f9fb;
       --danger-border: #fecaca;
-      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --card-shadow: 0 1px 3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --bg: #0d1117;
+      --card: #161b22;
+      --surface-subtle: #1c2128;
+      --text: #f0f6fc;
+      --text-secondary: #c9d1d9;
+      --muted: #8b949e;
+      --border: #30363d;
+      --border-strong: #484f58;
+      --primary: #e5484d;
+      --primary-hover: #f2555a;
+      --primary-soft: rgba(229, 72, 77, 0.14);
       --income: #4ade80;
-      --income-bg: rgba(34, 197, 94, 0.16);
+      --income-bg: rgba(34, 197, 94, 0.14);
       --expense: #f87171;
-      --expense-bg: rgba(239, 68, 68, 0.16);
-      --balance: #38bdf8;
-      --hover-bg: #334155;
-      --input-bg: #0f172a;
-      --table-header-bg: #162032;
+      --expense-bg: rgba(239, 68, 68, 0.14);
+      --balance: #58a6ff;
+      --hover-bg: #21262d;
+      --input-bg: #0d1117;
+      --table-header-bg: #1c2128;
       --danger-border: rgba(248, 113, 113, 0.35);
-      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
-      line-height: 1.5;
+      padding: 28px 18px 48px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1060px;
       margin: 0 auto;
     }
 
@@ -81,24 +98,51 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       margin-bottom: 24px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--card-shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      padding: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     header h1 {
-      font-size: 1.6rem;
+      font-size: 1.35rem;
       font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.85rem;
+      margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
     button, .btn {
@@ -106,50 +150,55 @@
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
       font-weight: 500;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     button:hover, .btn:hover {
       background: var(--hover-bg);
+      border-color: var(--border-strong);
     }
 
     .btn-primary {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
       border-color: var(--primary);
+      font-weight: 600;
     }
 
     .btn-primary:hover {
       background: var(--primary-hover);
+      border-color: var(--primary-hover);
     }
 
     .btn-danger {
       color: var(--expense);
       border-color: var(--danger-border);
-      background: var(--card);
+      background: transparent;
       padding: 5px 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .btn-danger:hover {
       background: var(--expense-bg);
+      border-color: var(--danger-border);
     }
 
     .btn-edit {
-      color: var(--primary);
+      color: var(--text-secondary);
       border-color: var(--border);
-      background: var(--card);
+      background: transparent;
       padding: 5px 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .btn-edit:hover {
       background: var(--hover-bg);
-      border-color: var(--primary);
+      color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .action-btns {
@@ -162,27 +211,42 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
       box-shadow: var(--card-shadow);
     }
 
+    .summary-card {
+      position: relative;
+      padding: 20px 22px;
+    }
+
     .summary-card .label {
-      font-size: 0.88rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .summary-card .value {
-      font-size: 1.55rem;
+      font-size: 1.65rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
     }
+
+    .summary-card.income { border-left: 3px solid var(--income); }
+    .summary-card.expense { border-left: 3px solid var(--expense); }
+    .summary-card.balance { border-left: 3px solid var(--balance); }
+    .summary-card.balance.negative { border-left: 3px solid var(--expense); }
 
     .summary-card.income .value { color: var(--income); }
     .summary-card.expense .value { color: var(--expense); }
@@ -190,63 +254,66 @@
     .summary-card.balance.negative .value { color: var(--expense); }
 
     .section-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+      color: var(--text);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .form-group label {
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
     input, select {
-      padding: 9px 10px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
       background: var(--input-bg);
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus, select:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
     .form-footer {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       align-items: center;
     }
 
     .filters input, .filters select {
-      padding: 7px 10px;
-      font-size: 0.88rem;
+      padding: 8px 11px;
+      font-size: 0.86rem;
     }
 
     .filters .search-input {
@@ -256,37 +323,49 @@
 
     .table-wrap {
       overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     th, td {
       text-align: left;
-      padding: 11px 10px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
     }
 
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--hover-bg);
+    }
+
     th {
-      font-size: 0.82rem;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
       color: var(--muted);
       background: var(--table-header-bg);
     }
 
     .text-right {
       text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
@@ -313,11 +392,11 @@
     .empty-state {
       text-align: center;
       color: var(--muted);
-      padding: 28px 12px;
+      padding: 32px 12px;
     }
 
     .mb-24 {
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     #importFile {
@@ -329,7 +408,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
     }
 
     .qr-info {
@@ -339,8 +418,8 @@
 
     .qr-info p {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
     }
 
     .qr-actions {
@@ -350,23 +429,25 @@
     }
 
     .qr-thumb {
-      width: 150px;
+      width: 140px;
       max-width: 100%;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       cursor: zoom-in;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
       display: block;
     }
 
     .qr-thumb:hover {
       transform: scale(1.03);
+      border-color: var(--primary);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(13, 17, 23, 0.72);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -380,12 +461,13 @@
 
     .modal-content {
       background: var(--card);
-      border-radius: 14px;
-      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
       max-width: 420px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
     }
 
     .modal-content h3 {
@@ -395,7 +477,7 @@
 
     .modal-content p {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-bottom: 14px;
     }
 
@@ -403,7 +485,7 @@
       width: 100%;
       max-height: 70vh;
       object-fit: contain;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
@@ -418,9 +500,12 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Quỹ Nhóm AseanSC</h1>
-        <p id="syncStatus">Đang đồng bộ dữ liệu từ Google Sheets...</p>
+      <div class="brand-row">
+        <img src="favicon.png" alt="AseanSC" class="brand-logo" width="40" height="40" />
+        <div>
+          <h1>Quỹ Nhóm AseanSC</h1>
+          <p id="syncStatus">Đang đồng bộ dữ liệu từ Google Sheets...</p>
+        </div>
       </div>
       <div class="header-actions">
         <button id="themeToggle" onclick="toggleTheme()" title="Chuyển chế độ Sáng/Tối">🌙 Tối</button>
